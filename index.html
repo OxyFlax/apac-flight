@@ -1,33 +1,53 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AMADEUS APAC FLIGHT MAP</title>
 <meta http-equiv="refresh" content="600">
+<meta name="theme-color" content="#0b1460">
 <link rel="stylesheet" href="src/style.css">
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 </head>
 <body>
-<img class="center-fit" src="src/background.png">
-<!-- <div class="pb_box">
-    <p id="count_text2" class="customfont"></p>
-
-</div> -->
-<div class="pb">
-    <p class="countUpMe" ></p>
-
+<div class="rail">
+  <img class="brand" src="src/logo.svg" alt="amadeus APAC" width="1123" height="102">
+  <div class="panel">
+    <p class="sr-only">Passengers boarded</p>
+    <div class="pb">
+      <p class="countUpMe"></p>
+    </div>
+  </div>
+  <div class="connector"></div>
+  <div class="compass" aria-hidden="true"></div>
 </div>
+
 <div class="holder">
   <!-- Tokyo position: Lat 35.6895, Lon 139.69171 -->
   <iframe src="https://globe.adsbexchange.com/?lat=35.6895&lon=139.69171&zoom=4.5&hideSidebar=true&hideButtons=true&largeMode=1&iconScale=0.6" class="frame" frameborder="0"
-    allowfullscreen></iframe>
+    allowfullscreen title="Live flight map"></iframe>
 </div>
 
-
 <script>
-
-
 //CUSTOMIZABLE VARIABLES
 var pb_year = 673000000; //PLEASE SPECIFY THE TOTAL NUMBER OF PB ESTIMATED FOR THE YEAR
+var mobile_zoom = 3.2;   //MAP ZOOM USED WHEN THE STACKED (NON-HUD) LAYOUT IS ACTIVE
+var mobile_icon_scale = 0.9; //PLANE ICON SIZE FOR THAT SAME LAYOUT
+
+
+//MAP: the 16:9 HUD shows a wide window, a phone shows a narrow one, so the
+//stacked layout pulls the zoom back and enlarges the icons. Which layout is
+//live is read straight out of style.css (--hud) so the two cannot drift apart.
+//Applied once, on load: changing the src reloads the map, and nobody wants to
+//lose their pan and zoom just for turning the phone sideways. A rotation is
+//picked up by the next 10 minute refresh anyway.
+(function () {
+  var frame = document.querySelector('.frame');
+  if (!frame) return;
+  if (getComputedStyle(document.documentElement).getPropertyValue('--hud').trim() === '1') return;
+  frame.setAttribute('src', frame.getAttribute('src')
+    .replace(/([?&]zoom=)[\d.]+/, '$1' + mobile_zoom)
+    .replace(/([?&]iconScale=)[\d.]+/, '$1' + mobile_icon_scale));
+})();
 
 
 //OTHER VARIABLE
@@ -48,10 +68,9 @@ const formattedDate = date.toLocaleDateString('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric'
 }).replace(/ /g, ' ');
 
-$('.countUpMe').each(function() {
+document.querySelectorAll('.countUpMe').forEach(function(target) {
     // no need to specify options unless they differ from the defaults
-    var target = this;
-    theAnimation = new countUp(target, start_val, end_val, 0, 24*60*60);
+    var theAnimation = new countUp(target, start_val, end_val, 0, 24*60*60);
     theAnimation.start();
 });
 
